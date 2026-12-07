@@ -35,9 +35,13 @@ Alternatives considered and rejected:
 The Worker is read-only.
 
 - `GET /v1/flags` with `Authorization: Bearer <token>`.
-- One token per project and environment, stored as a Worker secret (hashed).
+- One token per project and environment, stored as a Worker secret named `SWITCH_TOKEN_<PROJECT>_<ENV>` that holds the token's SHA-256 hash. The raw token is never stored.
 - Evaluation happens on the server. The response contains only the evaluated boolean values for that project and environment, never rules, segments, or other projects' flags.
-- Responses carry an `ETag` and a short `Cache-Control`; `If-None-Match` returns `304`.
+- Responses carry an `ETag` and `Cache-Control: private, no-cache`; `If-None-Match` returns `304`.
+- CORS allows `Access-Control-Allow-Origin: *`. The token is the real control, so the origin is not restricted.
+- `GET /healthz` needs no token and returns the deployed revision.
+- The `workers.dev` hostname is disabled, so only `switch.plu.nz` serves the Worker.
+- Worker observability is disabled.
 
 ### MVP scope
 
@@ -48,33 +52,37 @@ The Worker is read-only.
 
 - The key is optional per app.
 - By default the SDK generates a random local UUID per installation (localStorage for PWAs, a config file for desktop apps), unrelated to any account.
-- Apps may pass their own key. Stock passes a salted hash of its store ID so all staff of a store see the same variant, and Switch never receives raw Supabase identifiers.
-- The key is sent in a header (for example `X-Switch-Key`), is never stored, and is never logged. Worker observability must not log headers.
+- Apps may pass their own key. Stock has no store ID, and each store runs its own Supabase project, so Stock's key is a salted SHA-256 hash of its Supabase project host (salt prefix `plunz-stock-switch-v1:`). All staff of a store then see the same variant, and Switch never receives raw Supabase identifiers.
+- The key is sent in a header (for example `X-Switch-Key`), is never stored, and is never logged.
 - Apps that use Switch must mention it in their privacy copy.
 - The SDK sends no identifiers beyond this key.
 
 ### Client SDK
 
-- TypeScript. It polls about every 30 seconds, refreshes on focus, uses `ETag`/`304`, and keeps a local cache.
+- TypeScript. It polls about every 30 seconds, refreshes on focus, pauses while the page is hidden, uses `ETag`/`304`, and keeps a local cache.
 - Every flag has a mandatory local default, used on network failure.
-- An optional OpenFeature adapter is provided.
 - A Go client for Lounge and Nexus is out of the MVP.
 
 ### Repositories
 
-Names follow the [repository naming convention](2026-11-03-repository-naming.md). Neither repository exists yet.
+Names follow the [repository naming convention](2026-11-03-repository-naming.md). Both repositories were created on 2026-12-07 and are still empty.
 
-- `plu-nz/lib.switch` (public): the reusable engine only. It holds the SDK, the schema, the YAML-to-snapshot compiler, a Hono Worker factory (for example `createSwitchWorker(snapshot)`), and reusable workflows. It contains no flags and deploys nothing, which keeps the `lib` type accurate. Consumers pin it by Git tag through pnpm (`github:plu-nz/lib.switch#vX.Y.Z`); there is no npm publishing in the MVP.
-- `plu-nz/ops.switch` (private): PLUNZ product flags, the wrangler configuration, a thin entry file that imports the engine, and the deploy workflow.
-- The owner's personal-project flags live in a separate private repository in the owner's personal account. It uses the same engine, has its own Worker, and uses a non-`plu.nz` domain.
+- `plu-nz/lib.switch` (public, MIT, "PLUNZ contributors"): the reusable engine only. It holds the SDK, the schema, the YAML-to-snapshot compiler, a Hono Worker factory (for example `createSwitchWorker(snapshot)`), and, once the personal instance exists, the reusable workflows. It contains no flags and deploys nothing, which keeps the `lib` type accurate. Consumers pin it by Git tag through pnpm (`github:plu-nz/lib.switch#vX.Y.Z`); there is no npm publishing in the MVP.
+- `plu-nz/ops.switch` (private): PLUNZ product flags, the wrangler configuration, a thin entry file that imports the engine, the deploy workflow, and the reusable workflows for the MVP.
+- Because the organization is on GitHub Free, `ops.switch` uses repository-level secrets and its own deploy workflow rather than organization-level ones.
+- The owner's personal-project flags live in a separate private repository in the owner's personal account. It uses the same engine, has its own Worker, and uses a non-`plu.nz` domain. The reusable workflows move to `lib.switch` when that instance exists.
 
 ### Cloudflare
 
-All instances use the same Cloudflare account. The Workers free plan request quota (100,000 per day) is per account and shared with Capture, Split, Manga, and others, so `ETag`/`304` behavior and the polling rate must be measured during the pilot.
+All instances use the same Cloudflare account. The Workers free plan request quota (100,000 per day) is per account and shared with Capture, Split, Manga, and others. A `304` still counts as one request, so `ETag` saves bandwidth but not quota; the polling interval and pausing while the page is hidden are what limit requests. Both must be measured during the pilot.
 
 ### Pilot
 
 The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, never authorization; business rules stay enforced by RLS and the API. Reading flags from Stock's Supabase Edge Function is out of the MVP.
+
+- It runs on Stock's `dev` environment until Stock passes its own release gates.
+- The pilot flag is `opening_csv`, which hides the CSV import that has not yet passed QA.
+- Targets: propagation median under 60 seconds and p95 under 120 seconds, and Switch under 10% of the daily account quota.
 
 ### Out of the MVP
 
@@ -86,6 +94,7 @@ The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, n
 - Third-party multi-tenancy.
 - Token rotation without an app redeploy.
 - A sub-minute kill switch.
+- An OpenFeature adapter, deferred to a later minor release.
 
 ## Consequences
 
@@ -104,4 +113,4 @@ The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, n
 ## Pending
 
 - Measure real propagation time during the Stock pilot and tune the polling interval.
-- Create `lib.switch` and `ops.switch`, and confirm `switch.plu.nz`.
+- Confirm `switch.plu.nz`.

@@ -10,15 +10,16 @@ This repository holds the [public organization profile](profile/README.md), shar
 
 | Product | Idea | Tentative address | Status |
 | --- | --- | --- | --- |
-| Capture (working name) | A photo portfolio/PWA using the user's Google Drive or Photos, with a feed and albums but no likes, followers, or comments | `capture.plu.nz` | In development; repository `mono.capture` |
+| Capture | A photo portfolio/PWA using the user's Google Drive or Photos, with a feed and albums but no likes, followers, or comments | `capture.plu.nz` | In development; repository `mono.capture` |
 | Split | Anonymous bill splitting with AI-assisted receipt capture and local allocation | `split.plu.nz` | MVP; repository `mono.split` |
 | Manga | Local-first manga reader that converts chapters to Kindle EPUBs and sends them from the user's Gmail | `manga.plu.nz` | MVP; repository `mono.manga` |
+| Passport | Desktop app, browser extension, and native host for GNU `pass` vaults | `passport.plu.nz` (website and installer) | In development; repository `mono.passport` |
 | Lounge | Linux TV app for Stremio addons, used with a remote control | `lounge.plu.nz` (website and downloads) | MVP, v0.1.0 released; repository `app.lounge` |
 | Nexus | Linux TV panel and app store for TV apps, with audio, brightness, sleep timer, and power, used with a remote control | `nexus.plu.nz` (website and downloads) | MVP, v0.2.0 released; repository `app.nexus` |
-| Meal planning (unnamed) | Meal and meal-prep planning | To be decided | Initial concept |
-| Psychologist practice (unnamed) | Scheduling, confirmations, and payments for psychologists | To be decided | Initial concept |
+| Stock | Experimental inventory app for a single store | To be decided | In development; private repository `mono.stock`; Switch pilot |
+| Switch | GitOps feature-flag service for PLUNZ apps on a read-only Cloudflare Worker | `switch.plu.nz` (proposed) | In development; repositories `lib.switch` and `ops.switch` |
 
-Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.plu.nz` are live product addresses; `lounge.plu.nz` and `nexus.plu.nz` are the download pages of the Linux TV apps. Other product names and addresses remain open. The main domain is `plu.nz`.
+Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.plu.nz` are live product addresses; `passport.plu.nz` is Passport's website and installer, and `lounge.plu.nz` and `nexus.plu.nz` are the download pages of the Linux TV apps. `switch.plu.nz` is proposed. Other product names and addresses remain open. The main domain is `plu.nz`.
 
 ## Using this repository
 

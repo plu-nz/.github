@@ -6,12 +6,21 @@ Small, independent apps for specific needs. Together, they form a digital toolbo
 
 ## Apps
 
-- **Capture** (working name) — a personal photo portfolio with a feed and albums, without likes, followers, or comments. [Repository](https://github.com/plu-nz/mono.capture).
+- **Capture** — a personal photo portfolio built on your own Google Drive or Photos, without likes, followers, or comments. [Preview](https://capture.plu.nz/).
 - **[Split](https://split.plu.nz/)** — divide a restaurant bill without an account, with optional AI-assisted receipt scanning. [Repository](https://github.com/plu-nz/mono.split).
-- **Meal planning** — public name to be decided. In planning.
-- **Psychologist practice** — public name to be decided. In planning.
+- **[Manga](https://manga.plu.nz/)** — a local-first manga reader that searches MangaDex and imports your own CBZ and ZIP files, and converts chapters to Kindle EPUBs. [Repository](https://github.com/plu-nz/mono.manga).
+- **[Passport](https://passport.plu.nz/)** — a desktop app, browser extension, and native host for GNU `pass` vaults, synchronized through your own private Git repository. In development. [Repository](https://github.com/plu-nz/mono.passport).
+- **[Lounge](https://lounge.plu.nz/)** — a Linux TV app for watching content from Stremio addons with a remote control; the site also hosts downloads. [Repository](https://github.com/plu-nz/app.lounge).
+- **[Nexus](https://nexus.plu.nz/)** — a Linux TV panel for opening TV apps and controlling volume, brightness, the sleep timer, and power with a remote; the site also hosts downloads. [Repository](https://github.com/plu-nz/app.nexus).
+- **Stock** — an experimental inventory app for a single store. In development; no public address yet.
 
-Names are decided product by product. `capture.plu.nz` is the selected photo preview address; `split.plu.nz` is Split's live address. No address is announced for the other concepts.
+## Tools and libraries
+
+- **Switch** — the PLUNZ feature-flag service for its apps: flags are defined in Git and served as evaluated booleans from a read-only Cloudflare Worker. In development.
+- **[lib.storybook](https://github.com/plu-nz/lib.storybook)** — shared SolidJS components and Tinta design tokens, documented at [storybook.plu.nz](https://storybook.plu.nz/).
+- **[Tinta](https://github.com/plu-nz/web.tinta)** — the PLUNZ colour palette, showcased at [tinta.plu.nz](https://tinta.plu.nz/).
+
+Names are decided product by product. Live addresses are `capture.plu.nz` (Capture preview), `split.plu.nz`, `manga.plu.nz`, `passport.plu.nz` (Passport's landing page and installer), `lounge.plu.nz`, `nexus.plu.nz`, `storybook.plu.nz`, and `tinta.plu.nz`. Stock and Switch have no public address yet.
 
 ## Documentation
 

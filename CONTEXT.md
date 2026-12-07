@@ -17,7 +17,7 @@
 
 ## Products
 
-### Capture (working name)
+### Capture
 
 A photo portfolio/PWA using the user's own Google Drive or Photos. It includes a feed and albums, without likes, followers, or comments. Live at `capture.plu.nz`, with a viewfinder mark and highlights in the Tinta white. Repository: `plu-nz/mono.capture`. Persisted data and current production resources still use legacy Capturar identifiers until a validated migration.
 
@@ -37,21 +37,13 @@ A Linux TV app in `plu-nz/app.lounge`, built with Go, Wails 3, and SolidJS, for 
 
 Nexus is a Linux TV panel in `plu-nz/app.nexus`, driven with a remote. It opens the TV apps of a fixed catalog (Lounge, VacuumTube, Kodi, Jellyfin, Moonlight, Steam, and RetroArch) and holds the couch controls: volume and audio output (PipeWire), brightness (backlight or DDC/CI), a sleep timer, and power. On layer-shell compositors it is a full-screen overlay above fullscreen video, toggled by the remote's Power button. It follows the desktop's GTK theme. It is built with Go, Wails 3, and SolidJS. Its catalog holds only apps that run natively on Linux: no Android apps through Waydroid or another Android layer. Since v0.2.0, its store installs, updates, and removes the catalog's Flathub apps in the user's own Flatpak installation, without root; Lounge, with its own installer, links to its site. Its website and x86_64 release archive are at `nexus.plu.nz`.
 
-### Stock (working name)
+### Stock
 
-An experimental inventory app for a single store, in the private repository `plu-nz/mono.stock`. It is an unfinished first slice and not ready for store use. It has a SolidJS + TypeScript mobile-first PWA frontend (deployed with Cloudflare, configured in `wrangler.jsonc`) and a Hono API on Supabase Edge Functions that forwards the user's bearer token to PostgreSQL. Authorization uses RLS and privileged RPCs in Supabase migrations, and accounts come from Supabase Auth. Product registration and lookup support barcode and SKU scanning through a Bluetooth HID reader. The interface is localized in English, Portuguese, and Spanish. The public name and address are undecided; production deployment is not yet configured. Stock is the pilot for [Switch](#switch).
+An experimental inventory app for a single store, in the private repository `plu-nz/mono.stock`. It is an unfinished first slice and not ready for store use. It has a SolidJS + TypeScript mobile-first PWA frontend (deployed with Cloudflare, configured in `wrangler.jsonc`) and a Hono API on Supabase Edge Functions that forwards the user's bearer token to PostgreSQL. Authorization uses RLS and privileged RPCs in Supabase migrations, and accounts come from Supabase Auth. Product registration and lookup support barcode and SKU scanning through a Bluetooth HID reader. The interface is localized in English, Portuguese, and Spanish. Its address is undecided; production deployment is not yet configured. Stock is the pilot for [Switch](#switch).
 
 ### Switch
 
-The PLUNZ feature-flag service, proposed at `switch.plu.nz`. Flags are YAML in a private repository, compiled on merge into a snapshot bundled in a read-only Cloudflare Worker that returns only evaluated booleans per project and environment. It adds no server and no provider beyond GitHub and Cloudflare. The MVP covers on/off flags and percentage rollouts, with a TypeScript SDK; the pilot is Stock's frontend. Planned repositories are `plu-nz/lib.switch` (public engine) and `plu-nz/ops.switch` (private flags and deployment); neither exists yet. See the [decision](decisions/2026-12-07-switch-feature-flags.md).
-
-### Meal planning (unnamed)
-
-Meal and meal-prep planning. Public name and address remain undecided.
-
-### Psychologist practice (unnamed)
-
-Scheduling for psychologists, including calendar sync, confirmations, and payments. Public name and address remain undecided.
+The PLUNZ feature-flag service, proposed at `switch.plu.nz`. Flags are YAML in a private repository, compiled on merge into a snapshot bundled in a read-only Cloudflare Worker that returns only evaluated booleans per project and environment. It adds no server and no provider beyond GitHub and Cloudflare. The MVP covers on/off flags and percentage rollouts, with a TypeScript SDK; the pilot is Stock's frontend. Planned repositories are `plu-nz/lib.switch` (public, MIT engine) and `plu-nz/ops.switch` (private flags and deployment); both were created on 2026-12-07 and are still empty. See the [decision](decisions/2026-12-07-switch-feature-flags.md).
 
 ## Repositories and infrastructure
 

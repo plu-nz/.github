@@ -12,6 +12,7 @@ The entire `repos/` directory is ignored by this repository's [`.gitignore`](.gi
 | `repos/mono.split/` | Split anonymous bill splitter and receipt-scan API | [plu-nz/mono.split](https://github.com/plu-nz/mono.split) |
 | `repos/mono.manga/` | Manga reader PWA with Kindle EPUB conversion and its MangaDex relay Worker | [plu-nz/mono.manga](https://github.com/plu-nz/mono.manga) |
 | `repos/mono.passport/` | Passport (formerly Passage) desktop app, browser extension, and native host for GNU `pass` vaults | [plu-nz/mono.passport](https://github.com/plu-nz/mono.passport) |
+| `repos/mono.stock/` | Stock experimental single-store inventory app (private) | [plu-nz/mono.stock](https://github.com/plu-nz/mono.stock) |
 | `repos/app.lounge/` | Lounge Linux TV client for Stremio addons (Go + Wails 3, libmpv) and its lounge.plu.nz site | [plu-nz/app.lounge](https://github.com/plu-nz/app.lounge) |
 | `repos/app.nexus/` | Nexus Linux TV panel for apps, audio, brightness, sleep timer, and power (Go + Wails 3) and its nexus.plu.nz site | [plu-nz/app.nexus](https://github.com/plu-nz/app.nexus) |
 | `repos/lib.storybook/` | Shared SolidJS components and Storybook | [plu-nz/lib.storybook](https://github.com/plu-nz/lib.storybook) |

@@ -13,8 +13,8 @@ This directory records choices that affect the PLUNZ brand or multiple products.
 - [Shared design system and component workshop](2026-11-04-shared-design-system.md) — reusable SolidJS primitives, tokens, and Storybook controls (colors superseded by the Tinta theme).
 - [Lounge TV client](2026-11-19-lounge-tv-client.md) — Go + Wails 3 Linux TV app for Stremio addons with in-window libmpv and embedded torrent streaming.
 - [Desktop app sites and releases](2026-11-20-desktop-app-sites-and-releases.md) — landing pages in each desktop app's repository and x86_64 release archives built on tags.
-
 - [Tinta as the PLUNZ theme](2026-11-21-tinta-theme.md) — Tinta replaces Darkppuccin in the design system, products, and Omarchy.
 - [Metrolist fork redirect](2026-12-04-metrolist-fork-redirect.md) — `metrolist.plu.nz` redirects to a personal, non-PLUNZ fork's installer and repository using Cloudflare redirect rules.
+- [Switch feature flags](2026-12-07-switch-feature-flags.md) — private GitOps feature-flag service on a read-only Cloudflare Worker, piloted in Stock.
 
 Current preferences and facts are in the [shared context](../CONTEXT.md); do not present them as final decisions without validation. Return to the [repository index](../README.md) for the full map.

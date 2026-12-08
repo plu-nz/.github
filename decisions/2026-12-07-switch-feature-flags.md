@@ -45,7 +45,7 @@ The Worker is read-only.
 
 ### MVP scope
 
-- Boolean on/off plus a percentage rollout (0–100) per flag per environment (for example `dev` and `prod`).
+- Boolean `enabled` plus a percentage rollout (0–100) per flag per environment (for example `dev` and `prod`).
 - The rollout bucket is a stable `hash(flag + key) % 100`.
 
 ### Rollout key and privacy
@@ -61,6 +61,9 @@ The Worker is read-only.
 
 - TypeScript. It polls about every 30 seconds, refreshes on focus, pauses while the page is hidden, uses `ETag`/`304`, and keeps a local cache.
 - Every flag has a mandatory local default, used on network failure.
+- The rollout key option accepts a string or a function returning a string or a promise; it is resolved before every request.
+- A `401` reverts to the local defaults and retries at the maximum backoff (about five minutes) instead of stopping.
+- The local cache is scoped by a fingerprint of the service URL and token, so projects and environments on one origin do not share cached flags.
 - A Go client for Lounge and Nexus is out of the MVP.
 
 ### Repositories
@@ -71,6 +74,7 @@ Names follow the [repository naming convention](2026-11-03-repository-naming.md)
 - `plu-nz/ops.switch` (private): PLUNZ product flags, the wrangler configuration, a thin entry file that imports the engine, the deploy workflow, and the reusable workflows for the MVP.
 - Because the organization is on GitHub Free, `ops.switch` uses repository-level secrets and its own deploy workflow rather than organization-level ones.
 - The owner's personal-project flags live in a separate private repository in the owner's personal account. It uses the same engine, has its own Worker, and uses a non-`plu.nz` domain. The reusable workflows move to `lib.switch` when that instance exists.
+- Commits in PLUNZ repositories use the owner's GitHub noreply address.
 
 ### Cloudflare
 
@@ -83,6 +87,7 @@ The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, n
 - It runs on Stock's `dev` environment until Stock passes its own release gates.
 - The pilot flag is `opening_csv`, which hides the CSV import that has not yet passed QA.
 - Targets: propagation median under 60 seconds and p95 under 120 seconds, and Switch under 10% of the daily account quota.
+- Stock's privacy disclosure says the code identifies the store, not the person, and that Cloudflare sees IP addresses and standard browser information.
 
 ### Out of the MVP
 

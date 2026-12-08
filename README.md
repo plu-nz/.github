@@ -17,9 +17,9 @@ This repository holds the [public organization profile](profile/README.md), shar
 | Lounge | Linux TV app for Stremio addons, used with a remote control | `lounge.plu.nz` (website and downloads) | MVP, v0.1.0 released; repository `app.lounge` |
 | Nexus | Linux TV panel and app store for TV apps, with audio, brightness, sleep timer, and power, used with a remote control | `nexus.plu.nz` (website and downloads) | MVP, v0.2.0 released; repository `app.nexus` |
 | Stock | Experimental inventory app for a single store | To be decided | In development; private repository `mono.stock`; Switch pilot |
-| Switch | GitOps feature-flag service for PLUNZ apps on a read-only Cloudflare Worker | `switch.plu.nz` (proposed) | In development; repositories `lib.switch` and `ops.switch` |
+| Switch | GitOps feature-flag service for PLUNZ apps on a read-only Cloudflare Worker | `switch.plu.nz` | Pilot in Stock dev; repositories `lib.switch` and `ops.switch` |
 
-Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.plu.nz` are live product addresses; `passport.plu.nz` is Passport's website and installer, and `lounge.plu.nz` and `nexus.plu.nz` are the download pages of the Linux TV apps. `switch.plu.nz` is proposed. Other product names and addresses remain open. The main domain is `plu.nz`.
+Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.plu.nz` are live product addresses; `passport.plu.nz` is Passport's website and installer, and `lounge.plu.nz` and `nexus.plu.nz` are the download pages of the Linux TV apps. `switch.plu.nz` serves the Switch API. Other product names and addresses remain open. The main domain is `plu.nz`.
 
 ## Using this repository
 

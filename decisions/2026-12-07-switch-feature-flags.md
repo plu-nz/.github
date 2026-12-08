@@ -115,7 +115,15 @@ The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, n
 - Extractable tokens in public clients (limited as above).
 - Shared Cloudflare quota.
 
+## Pilot results
+
+- `switch.plu.nz` went live on 2026-12-08 from `plu-nz/ops.switch`, using `plu-nz/lib.switch` v0.1.0.
+- Eight toggles of `opening_csv` in Stock's `dev` environment through the `workflow_dispatch` toggle measured these times, taken from the GitHub Actions job timestamps (the deploy job ends after `/healthz` reports the new revision):
+  - Commit to live: median 30 seconds, p95 39 seconds.
+  - Dispatch to live: median 49 seconds, p95 68 seconds; the slowest run waited for an overlapping toggle.
+  - Queue time before the first job: about 4 seconds.
+- Both targets are met. A client sees the change at its next poll, up to 30 seconds later, or immediately when the page regains focus.
+
 ## Pending
 
-- Measure real propagation time during the Stock pilot and tune the polling interval.
-- Confirm `switch.plu.nz`.
+- None for the MVP.

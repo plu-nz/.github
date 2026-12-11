@@ -43,7 +43,7 @@ An experimental inventory app for a single store, in the private repository `plu
 
 ### Switch
 
-The PLUNZ feature-flag service, live at `switch.plu.nz`. Flags are YAML in a private repository, compiled on merge into a snapshot bundled in a read-only Cloudflare Worker that returns only evaluated booleans per project and environment. It adds no server and no provider beyond GitHub and Cloudflare. The MVP covers on/off flags and percentage rollouts, with a TypeScript SDK; the pilot is Stock's frontend. Repositories: `plu-nz/lib.switch` (public engine, v0.1.0) and `plu-nz/ops.switch` (private flags and deployment). See the [decision](decisions/2026-12-07-switch-feature-flags.md).
+The PLUNZ feature-flag service, live at `switch.plu.nz`. Flags are YAML in a private repository, compiled on merge into a snapshot bundled in a read-only Cloudflare Worker that returns only evaluated booleans per project and environment. It adds no server and no provider beyond GitHub and Cloudflare. The MVP covers on/off flags and percentage rollouts, with a TypeScript SDK; the pilot is Stock's frontend. Repositories: `plu-nz/lib.switch` (public engine, v0.1.0) and `plu-nz/ops.switch` (private flags and deployment). See the [decision](decisions/2026-12-07-switch-feature-flags.md). Switch is becoming a self-hosted GitOps kit: each organization or team runs its own instance with its own flag repository, a panel for flag CRUD on the same address, TypeScript and Python SDKs, and Cloudflare Workers as the default runtime; see the [kit decision](decisions/2026-12-11-switch-gitops-kit.md).
 
 ## Repositories and infrastructure
 

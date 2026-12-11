@@ -21,7 +21,7 @@ Alternatives considered and rejected:
 
 ## Decision
 
-**Switch** is the PLUNZ feature-flag service. Its proposed address is `switch.plu.nz`.
+**Switch** is the PLUNZ feature-flag service. Its address is `switch.plu.nz`. The [Switch GitOps kit decision](2026-12-11-switch-gitops-kit.md) extends it into a kit that other organizations run themselves, and adds a panel, a server SDK, and a Python SDK.
 
 ### Architecture (GitOps)
 
@@ -68,7 +68,7 @@ The Worker is read-only.
 
 ### Repositories
 
-Names follow the [repository naming convention](2026-11-03-repository-naming.md). Both repositories were created on 2026-12-07 and are still empty.
+Names follow the [repository naming convention](2026-11-03-repository-naming.md). Both repositories were created on 2026-12-07; `lib.switch` v0.1.0 and the `ops.switch` instance went live on 2026-12-08.
 
 - `plu-nz/lib.switch` (public, MIT, "PLUNZ contributors"): the reusable engine only. It holds the SDK, the schema, the YAML-to-snapshot compiler, a Hono Worker factory (for example `createSwitchWorker(snapshot)`), and, once the personal instance exists, the reusable workflows. It contains no flags and deploys nothing, which keeps the `lib` type accurate. Consumers pin it by Git tag through pnpm (`github:plu-nz/lib.switch#vX.Y.Z`); there is no npm publishing in the MVP.
 - `plu-nz/ops.switch` (private): PLUNZ product flags, the wrangler configuration, a thin entry file that imports the engine, the deploy workflow, and the reusable workflows for the MVP.
@@ -92,7 +92,7 @@ The pilot is Stock (`plu-nz/mono.stock`), frontend only. Flags control the UI, n
 ### Out of the MVP
 
 - Attribute segmentation.
-- An admin UI.
+- An admin UI (planned in the [kit decision](2026-12-11-switch-gitops-kit.md)).
 - A Go client.
 - Usage metrics.
 - String, number, and JSON flags.

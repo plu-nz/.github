@@ -12,7 +12,7 @@ Small, independent apps for specific needs. Together, they form a digital toolbo
 - **[Passport](https://passport.plu.nz/)** — a desktop app, browser extension, and native host for GNU `pass` vaults, synchronized through your own private Git repository. In development. [Repository](https://github.com/plu-nz/mono.passport).
 - **[Lounge](https://lounge.plu.nz/)** — a Linux TV app for watching content from Stremio addons with a remote control; the site also hosts downloads. [Repository](https://github.com/plu-nz/app.lounge).
 - **[Nexus](https://nexus.plu.nz/)** — a Linux TV panel for opening TV apps and controlling volume, brightness, the sleep timer, and power with a remote; the site also hosts downloads. [Repository](https://github.com/plu-nz/app.nexus).
-- **Stock** — an experimental inventory app for a single store. In development; no public address yet.
+- **Stock** — an experimental inventory app for a single store. An MVP for testing with fictional data is live at `stock.plu.nz`.
 
 ## Tools and libraries
 
@@ -20,7 +20,7 @@ Small, independent apps for specific needs. Together, they form a digital toolbo
 - **[lib.storybook](https://github.com/plu-nz/lib.storybook)** — shared SolidJS components and Tinta design tokens, documented at [storybook.plu.nz](https://storybook.plu.nz/).
 - **[Tinta](https://github.com/plu-nz/web.tinta)** — the PLUNZ colour palette, showcased at [tinta.plu.nz](https://tinta.plu.nz/).
 
-Names are decided product by product. Live addresses are `capture.plu.nz` (Capture preview), `split.plu.nz`, `manga.plu.nz`, `passport.plu.nz` (Passport's landing page and installer), `lounge.plu.nz`, `nexus.plu.nz`, `storybook.plu.nz`, and `tinta.plu.nz`. Stock and Switch have no public address yet.
+Names are decided product by product. Live addresses are `capture.plu.nz` (Capture preview), `split.plu.nz`, `manga.plu.nz`, `passport.plu.nz` (Passport's landing page and installer), `lounge.plu.nz`, `nexus.plu.nz`, `stock.plu.nz` (Stock MVP for testing), `storybook.plu.nz`, `switch.plu.nz`, and `tinta.plu.nz`.
 
 ## Documentation
 

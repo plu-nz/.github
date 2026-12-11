@@ -14,7 +14,7 @@ Most of the engine already fits. `plu-nz/ops.switch` is a two-line entry (`creat
 - A way to start an instance without copying PLUNZ's repository by hand.
 - A management interface with CRUD, multiple users, and per-environment approval rules.
 - Flags in backends, where every request may need a different rollout key.
-- Distribution that company CI accepts. Git dependencies are often blocked.
+- Distribution that company CI accepts. Git dependencies are often blocked, and Python needs installable packages.
 
 Alternatives considered and rejected:
 
@@ -88,15 +88,21 @@ The interface is mobile first and in English at first. It needs a confirmation s
 
 ### Distribution and compatibility
 
-- Publish each SDK to its language's public registry: `@plunz/switch` to npm and the Python package to PyPI, both with provenance (trusted publishing from GitHub Actions), in addition to Git tags. Company CI often blocks Git dependencies, private mirrors proxy these registries, and dependency bots and vulnerability scanners only track registry packages.
+- Distribution uses GitHub only, with no npm or PyPI account, which keeps the provider count unchanged. Each release tag `vX.Y.Z` of `lib.switch` publishes a GitHub Release whose assets are built by its CI:
+  - **TypeScript:** the packed `@plunz/switch` tarball, installed by URL without a token or a Git clone (`pnpm add https://github.com/plu-nz/lib.switch/releases/download/vX.Y.Z/plunz-switch-X.Y.Z.tgz`). The lockfile records its integrity hash.
+  - **Python:** one pure-Python wheel and an sdist. A static package index that follows the standard simple repository API is published to `lib.switch`'s GitHub Pages site (free for public repositories) and points to the release assets, so `pip`, `uv`, and Poetry install it by name and version, and company mirrors can proxy it.
+  - Every asset carries a GitHub artifact attestation (`actions/attest-build-provenance`), verifiable with `gh attestation verify`.
+- GitHub Packages is not used. Its npm registry requires a personal access token (classic) even for public packages, and it has no Python registry.
+- The adopter documentation tells Python users to pin the Switch index as the only source of the package (`--index-url`, or an explicit index for the package in `uv` or Poetry), never `--extra-index-url`, to prevent dependency confusion with a same-named package on PyPI.
+- Known trade-offs: Dependabot does not update URL dependencies, and npm mirrors cannot proxy a tarball URL, so TypeScript adopters update the version by hand or allow GitHub downloads in their mirror. Publishing to npm or PyPI later remains possible without breaking adopters, if a company's CI requires it.
 - Versions follow semantic versioning from 1.0. The `/v1` API, the YAML format, and `schemaVersion` keep their own compatibility rules, documented for adopters.
 - Hosting stays on Cloudflare Workers. Hono keeps the flag and panel Workers portable to other runtimes later.
 
 ### Phases
 
-1. **Kit (0.2).** Configurable origins, `switch.config.yaml`, reusable workflows in `lib.switch`, `switch init`, npm publishing, and adopter documentation. PLUNZ's `ops.switch` migrates to the kit first.
+1. **Kit (0.2).** Configurable origins, `switch.config.yaml`, reusable workflows in `lib.switch`, `switch init`, release assets with attestations, and adopter documentation. PLUNZ's `ops.switch` migrates to the kit first.
 2. **Panel (0.3).** GitHub App sign-in, flag CRUD, change policies, and deploy status.
-3. **Backends (0.4).** The rules endpoint, key lists, and the server SDK in TypeScript and Python, with the Python client mode and PyPI publishing.
+3. **Backends (0.4).** The rules endpoint, key lists, and the server SDK in TypeScript and Python, with the Python client mode, the Python wheel, and the package index on GitHub Pages.
 4. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and stale-flag reports.
 
 Each phase is validated on PLUNZ's instance, then on a second, independent instance (the owner's personal one), before being offered to a company or team.
@@ -107,7 +113,7 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 - GitHub permissions and review rules are the only access model. No separate user management.
 - Every change is still a deploy. Propagation stays around the measured 30 to 70 seconds, plus the client poll, and a `pull_request` change also waits for review.
 - Adopters need GitHub and Cloudflare. Other Git hosts and runtimes are out of scope for now.
-- `lib.switch` grows a user interface, a Python SDK, npm and PyPI release processes, and a compatibility promise, which means more maintenance for PLUNZ.
+- `lib.switch` grows a user interface, a Python SDK, a release process with attested assets and a Python package index, and a compatibility promise, which means more maintenance for PLUNZ.
 - The [Switch decision](2026-12-07-switch-feature-flags.md) lists an admin UI and the Go client as out of its MVP, and its PLUNZ instance becomes the first adopter of this kit.
 
 ## Risks
@@ -120,7 +126,7 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 ## Pending
 
 - Approve this direction and its phases.
-- Confirm npm and PyPI as the public registries, and the Python package name.
+- Choose the Python package name.
 - Decide whether the Python SDK offers an `asyncio` interface next to the threaded one.
 - Decide whether the panel stays English only or follows the product localization rule.
 - Decide whether `switch init` also creates the Cloudflare resources through its API or only documents them.

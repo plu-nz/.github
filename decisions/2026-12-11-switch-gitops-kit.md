@@ -141,6 +141,12 @@ The interface is mobile first and localized per the [product localization decisi
 
 Each phase is validated on PLUNZ's instance, then on a second, independent instance (the owner's personal one), before being offered to a company or team.
 
+## Progress
+
+- **Phase 1 (0.2) delivered on 2026-12-11.** `lib.switch` v0.2.0 is released with an attested tarball: runtime-neutral server and Cloudflare adapter, `switch.config.yaml`, reusable workflows, `switch init`, `switch provision`, and the adoption guide. `plu-nz/ops.switch` runs on it, and its compiled snapshot is byte-identical to 0.1.0's.
+- Six `opening_csv` toggles in Stock's `dev` after the migration: commit to live median 29.5 seconds and maximum 33 seconds (deploy job end), dispatch to live median 53.5 seconds and maximum 61 seconds (observed from a client). The pilot targets still hold.
+- `switch provision` has run only against a mocked Cloudflare API, and the Cloudflare token permissions in the adoption guide are not yet checked on a live account.
+
 ## Consequences
 
 - Adopters keep their flags, users, and audit trail in their own GitHub organization and hosting. PLUNZ runs no service for them.

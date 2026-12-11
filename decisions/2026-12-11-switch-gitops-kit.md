@@ -1,7 +1,7 @@
 # Switch as a GitOps kit
 
 - **Date:** 2026-12-11
-- **Status:** Proposed. Not approved.
+- **Status:** Accepted on 2026-12-11.
 
 ## Context
 
@@ -24,25 +24,53 @@ Alternatives considered and rejected:
 
 ## Decision
 
-Switch becomes a self-hosted GitOps kit. Each organization or team runs its own **instance**: its own Git repository, its own Cloudflare account and domain, its own tokens. PLUNZ ships only the reusable engine, and runs its own instance like any other adopter.
+Switch becomes a self-hosted GitOps kit. Each organization or team runs its own **instance**: its own Git repository, its own hosting and domain, its own tokens. PLUNZ ships only the reusable engine, and runs its own instance like any other adopter.
+
+GitHub is required. Cloudflare Workers is the default runtime, not a requirement: the flag server and the panel are Hono apps that adopters may host elsewhere, and backends do not need either server.
+
+### Why a server, and why Cloudflare by default
+
+- Browsers need a server between them and the repository. Flags stay private, and a browser cannot read a private repository without exposing a GitHub token. The server also evaluates flags, so browsers receive only booleans and never rules, segments, or other projects' flags.
+- Backends are trusted. They may read compiled rules straight from the instance repository and evaluate locally, so they need no Switch server.
+- The panel needs a server to keep the GitHub App's secret and to run sessions.
+- Cloudflare Workers is the default because it needs no machine to maintain, bundles the snapshot at deploy without a database, costs nothing on the free plan, and PLUNZ already uses Cloudflare. Companies that do not use Cloudflare choose another runtime instead of adding a vendor.
 
 ### Parts
 
 | Part | Where | Holds |
 | --- | --- | --- |
-| Engine | `plu-nz/lib.switch` (public, MIT) | SDKs, schema, compiler and CLI, flag Worker factory, panel, reusable workflows, `switch init`, documentation for adopters |
-| Instance repository | Each adopter's GitHub organization (PLUNZ: `plu-nz/ops.switch`) | `switch.config.yaml`, `flags/*.yaml`, two thin Worker entries, wrangler configuration, thin workflows that call the engine's reusable workflows, `CODEOWNERS` |
-| Flag Worker | Adopter's Cloudflare account | Read-only flag API, as today |
-| Panel Worker | Adopter's Cloudflare account | Management interface and its API |
+| Engine | `plu-nz/lib.switch` (public, MIT) | SDKs, schema, compiler and CLI, flag server and panel (Hono apps with runtime adapters), reusable workflows, `switch init`, documentation for adopters |
+| Instance repository | Each adopter's GitHub organization (PLUNZ: `plu-nz/ops.switch`) | `switch.config.yaml`, `flags/*.yaml`, thin entries for the chosen runtime, thin workflows that call the engine's reusable workflows, `CODEOWNERS` |
+| Snapshot branch | The instance repository, branch `switch-snapshot` | The compiled snapshot, one file per project and environment (`<project>/<env>.json`), written by CI on every merge and read by server SDKs, so each backend downloads only what it uses |
+| Switch server | Adopter's runtime (default: Cloudflare Workers) | The read-only flag API for browsers, as today, and the panel, on one address |
 
 The panel ships in `lib.switch` with the rest of the engine, so the schema, the validator, and the interface always share one version.
 
+### Runtimes
+
+- The engine provides the flag server and the panel as Hono apps with adapters. **Cloudflare Workers** is the default and the first adapter. **Node** is the second, also published as a container image on GitHub Container Registry, whose public images pull without authentication. Other runtimes Hono supports are added when an adopter needs them.
+- On Cloudflare, the snapshot is bundled at deploy, as today. On Node, the flag server loads the snapshot from a file in the image, or polls the snapshot branch, which removes the redeploy from each change.
+- A team that only uses flags in backends runs no server. It may still run the panel, or edit YAML through pull requests.
+- The panel's session handling and the flag API behave the same on every runtime, verified by one shared test suite.
+
+### One address
+
+The flag API and the panel are one app on one address. The panel is served at `/`, the flag API stays at `/v1/flags` and `/healthz`, and the panel's own API and sign-in live under `/panel/`. One address means one deploy, one certificate, and one DNS record, and opening the address in a browser shows the panel instead of a `404`.
+
+The two parts stay separated inside the app:
+
+- The flag API keeps its contract: bearer tokens, `Access-Control-Allow-Origin: *`, no cookies read, no logging. Browsers call it with `credentials: "omit"`, and a wildcard origin never allows credentials, so the panel's session cannot be used through it.
+- The panel's session cookie is `Secure`, `HttpOnly`, `SameSite=Strict`, and scoped to `Path=/panel/`, so it is never sent to the flag API. Panel pages get a strict Content Security Policy.
+- Panel routes are covered by the same tests as the flag API, so a panel change cannot break flag delivery unnoticed.
+- `switch.config.yaml` can split them onto two addresses, for adopters that keep the panel on an internal network while the flag API stays public.
+
 ### Starting an instance
 
-- `switch init` scaffolds an instance repository: configuration, an example flags file, Worker entries, wrangler files, workflows pinned to an engine release, and setup steps.
-- `switch.config.yaml` holds what is PLUNZ-specific today: the flag API origin, the panel origin, the GitHub repository, environments and their change policy (below), and the Cloudflare account settings.
-- The reusable workflows (validate, compile, deploy, health check) move into `lib.switch`. Instance workflows only call them with a pinned tag.
-- Adopters' secrets stay in their own repository and Cloudflare account. PLUNZ never sees them.
+- On Cloudflare, `switch init` also creates the resources through the Cloudflare API: the Worker, its custom domain and DNS record, and the secrets, using an API token the adopter provides for that run and does not store. On other runtimes it documents the steps.
+- `switch init` scaffolds an instance repository for a chosen runtime: configuration, an example flags file, entries, runtime configuration (wrangler files for Cloudflare, a Dockerfile for Node), workflows pinned to an engine release, and setup steps.
+- `switch.config.yaml` holds what is PLUNZ-specific today: the address (or two addresses, when split), the GitHub repository, environments and their change policy (below), and the runtime and its settings.
+- The reusable workflows (validate, compile, publish the snapshot branch, deploy per runtime, health check) move into `lib.switch`. Instance workflows only call them with a pinned tag.
+- Adopters' secrets stay in their own repository and hosting accounts. PLUNZ never sees them.
 
 ### Panel
 
@@ -52,7 +80,7 @@ The panel ships in `lib.switch` with the rest of the engine, so the schema, the 
 - Commits and pull requests are authored by the person who made the change. Git history is the audit log.
 - Branch protection and `CODEOWNERS` apply exactly as they do outside the panel.
 
-The session is an encrypted, HttpOnly cookie whose key is a Worker secret. There is no database or other writable storage. Cloudflare Access in front of the panel, with the company's identity provider, is optional.
+The session is an encrypted, HttpOnly cookie whose key is a runtime secret. There is no database or other writable storage. An identity-aware proxy in front of the panel, such as Cloudflare Access with the company's identity provider, is optional.
 
 **Operations.** All changes are Git commits to the instance repository:
 
@@ -70,20 +98,23 @@ The session is an encrypted, HttpOnly cookie whose key is a Worker secret. There
 
 **Correctness.** The panel validates with the engine's validator before every commit. Edits preserve YAML comments and formatting, as `switch set` already does, and CI validates again. Commits pass the file's blob SHA, so two editors cannot overwrite each other; on a conflict the panel reloads.
 
-The interface is mobile first and in English at first. It needs a confirmation step that names the environment, with an extra warning for production.
+The interface is mobile first and localized per the [product localization decision](2026-11-04-product-localization.md): English by default, Portuguese, and Spanish. It needs a confirmation step that names the environment, with an extra warning for production.
 
 ### SDKs and evaluation
 
 - **Client SDK (browser, unchanged in principle).** Evaluation happens on the server, the response holds only booleans, and a public token can be extracted without revealing rules.
-- **Server SDK (new).** A server token reads the rules of one project and environment (`GET /v1/rules`). The SDK evaluates locally with the same bucket function, so every request can use its own key without a network call. Backends are trusted, so they may see rules. Rules are cached and polled with an `ETag`, like the client.
-- **Languages.** TypeScript (browser and Node) and Python. Python is an exception to the [architecture and stack](2026-11-03-architecture-and-stack.md) defaults, justified by adopters' backends. The Python SDK provides the server mode (local evaluation from rules) and the client mode (evaluated booleans), uses only the standard library at runtime, and supports Python versions still in upstream support. Further languages follow adopters' needs. Every SDK passes the shared test vectors, so all evaluate identically.
+- **Server SDK (new).** It evaluates locally with the same bucket function, so every request can use its own key without a network call. Backends are trusted, so they may see rules. Rules are cached and polled with an `ETag`, like the client. It reads rules from one of two sources:
+  - **GitHub (default):** the compiled snapshot on the instance repository's snapshot branch, read with a GitHub App installation token that has read-only access to that repository. No Switch server is involved, and a change reaches backends as soon as CI updates the branch. GitHub access is per repository, so such a backend can read every project in the instance. Teams that must not see each other's rules use separate instance repositories.
+  - **Flag server:** `GET /v1/rules` with a server token scoped to one project and environment, for adopters that need per-project isolation within one instance, or whose backends cannot reach GitHub.
+- **Python package:** `plunz-switch`, imported as `plunz_switch`, mirroring `@plunz/switch`. A bare `switch` name is too generic and invites confusion with unrelated packages.
+- **Languages.** TypeScript (browser and Node) and Python. Python is an exception to the [architecture and stack](2026-11-03-architecture-and-stack.md) defaults, justified by adopters' backends. The Python SDK provides the server mode (local evaluation from rules) and the client mode (evaluated booleans), offers both a threaded and an `asyncio` interface, uses only the standard library at runtime, and supports Python versions still in upstream support. Further languages follow adopters' needs. Every SDK passes the shared test vectors, so all evaluate identically.
 - **One repository.** The Python SDK lives in `lib.switch` (for example under `python/`), next to the contract and the test vectors, so a contract change and every SDK change land in the same pull request and release.
 - **OpenFeature.** Provide providers so adopters that standardize on OpenFeature can use Switch without lock-in.
 
 ### Targeting
 
 - Add allow and deny lists of keys per flag and environment, evaluated before the percentage rollout.
-- Keys are opaque strings. The documentation requires a hash, never personal data such as a tax ID or an email address. The flag Worker still never logs keys.
+- Keys are opaque strings. The documentation requires a hash, never personal data such as a tax ID or an email address. The flag server still never logs keys.
 - Attribute rules beyond key lists stay out until an adopter needs them.
 
 ### Distribution and compatibility
@@ -96,38 +127,37 @@ The interface is mobile first and in English at first. It needs a confirmation s
 - To prevent dependency confusion with a same-named package on PyPI, the adopter documentation tells Python users never to add the Switch index with `--extra-index-url`. With `uv` or Poetry, they declare it as an explicit index used only for this package. With `pip`, which cannot pin an index per package, they reference the release wheel by URL with its hash.
 - Known trade-offs: Dependabot does not update URL dependencies, and npm mirrors cannot proxy a tarball URL, so TypeScript adopters update the version by hand or allow GitHub downloads in their mirror. Publishing to npm or PyPI later remains possible without breaking adopters, if a company's CI requires it.
 - Versions follow semantic versioning from 1.0. The `/v1` API, the YAML format, and `schemaVersion` keep their own compatibility rules, documented for adopters.
-- Hosting stays on Cloudflare Workers. Hono keeps the flag and panel Workers portable to other runtimes later.
+### PLUNZ's instance
+
+- `plu-nz/ops.switch` stays on Cloudflare Workers. The flag API stays at `switch.plu.nz`.
+- The panel is served on the same address, at `https://switch.plu.nz/`.
 
 ### Phases
 
-1. **Kit (0.2).** Configurable origins, `switch.config.yaml`, reusable workflows in `lib.switch`, `switch init`, release assets with attestations, and adopter documentation. PLUNZ's `ops.switch` migrates to the kit first.
+1. **Kit (0.2).** Configurable origins, `switch.config.yaml`, the runtime adapter layer with Cloudflare, reusable workflows in `lib.switch`, `switch init`, release assets with attestations, and adopter documentation. PLUNZ's `ops.switch` migrates to the kit first.
 2. **Panel (0.3).** GitHub App sign-in, flag CRUD, change policies, and deploy status.
-3. **Backends (0.4).** The rules endpoint, key lists, and the server SDK in TypeScript and Python, with the Python client mode, the Python wheel, and the package index on GitHub Pages.
+3. **Backends (0.4).** The snapshot branch, the rules endpoint, key lists, the server SDK in TypeScript and Python, the Python client mode, the Python wheel and the package index on GitHub Pages, and the Node runtime with its container image.
 4. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and stale-flag reports.
 
 Each phase is validated on PLUNZ's instance, then on a second, independent instance (the owner's personal one), before being offered to a company or team.
 
 ## Consequences
 
-- Adopters keep their flags, users, and audit trail in their own GitHub and Cloudflare accounts. PLUNZ runs no service for them.
+- Adopters keep their flags, users, and audit trail in their own GitHub organization and hosting. PLUNZ runs no service for them.
 - GitHub permissions and review rules are the only access model. No separate user management.
-- Every change is still a deploy. Propagation stays around the measured 30 to 70 seconds, plus the client poll, and a `pull_request` change also waits for review.
-- Adopters need GitHub and Cloudflare. Other Git hosts and runtimes are out of scope for now.
-- `lib.switch` grows a user interface, a Python SDK, a release process with attested assets and a Python package index, and a compatibility promise, which means more maintenance for PLUNZ.
+- On Cloudflare, every change is still a deploy. Propagation stays around the measured 30 to 70 seconds, plus the client poll, and a `pull_request` change also waits for review. Backends reading the snapshot branch skip the deploy.
+- Adopters need GitHub. Cloudflare is optional. Other Git hosts are out of scope.
+- `lib.switch` grows a user interface, runtime adapters and a container image, a Python SDK, a release process with attested assets and a Python package index, and a compatibility promise, which means more maintenance for PLUNZ.
 - The [Switch decision](2026-12-07-switch-feature-flags.md) lists an admin UI and the Go client as out of its MVP, and its PLUNZ instance becomes the first adopter of this kit.
 
 ## Risks
 
-- Each adopter must create a GitHub App and Cloudflare resources. `switch init` and the documentation must make this short, or adoption stalls.
-- The GitHub API rate limits apply per user, which may constrain a busy panel.
-- Server tokens reveal rules, so leaking one exposes targeting lists for that project and environment.
-- Companies may require approval of a third-party dependency and of GitHub and Cloudflare as vendors before adopting the kit.
+- Each adopter must create a GitHub App and hosting resources. `switch init` and the documentation must make this short, or adoption stalls.
+- GitHub API rate limits apply per user to the panel and per App installation to backends reading the snapshot branch. Many backend processes polling one installation may hit the limit, so the GitHub source polls less often than the browser client and relies on conditional requests. The current limits and whether a `304` counts against them must be checked before 0.4.
+- Server tokens and backend GitHub tokens reveal rules. Leaking one exposes the targeting lists it can read.
+- Every runtime adapter must behave identically. The shared test suite is the guard.
+- Companies may require approval of a third-party dependency and of their chosen hosting as a vendor before adopting the kit.
 
 ## Pending
 
-- Approve this direction and its phases.
-- Choose the Python package name.
-- Decide whether the Python SDK offers an `asyncio` interface next to the threaded one.
-- Decide whether the panel stays English only or follows the product localization rule.
-- Decide whether `switch init` also creates the Cloudflare resources through its API or only documents them.
-- Choose PLUNZ's panel address. A first-level subdomain of `plu.nz` is preferred because the free Universal SSL certificate does not cover deeper names.
+- None.

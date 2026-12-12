@@ -17,5 +17,6 @@ This directory records choices that affect the PLUNZ brand or multiple products.
 - [Metrolist fork redirect](2026-12-04-metrolist-fork-redirect.md) — `metrolist.plu.nz` redirects to a personal, non-PLUNZ fork's installer and repository using Cloudflare redirect rules.
 - [Switch feature flags](2026-12-07-switch-feature-flags.md) — private GitOps feature-flag service on a read-only Cloudflare Worker, piloted in Stock.
 - [Switch as a GitOps kit](2026-12-11-switch-gitops-kit.md) — each organization runs its own Switch instance with its own flag repository and a GitHub-authenticated panel for flag CRUD.
+- [Pallet as the name of the inventory app](2026-12-12-pallet-name.md) — Stock becomes Pallet at `pallet.plu.nz` and `plu-nz/mono.pallet`; the stock entity keeps its name, and `stock.plu.nz` is turned off.
 
 Current preferences and facts are in the [shared context](../CONTEXT.md); do not present them as final decisions without validation. Return to the [repository index](../README.md) for the full map.

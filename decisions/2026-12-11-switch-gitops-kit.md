@@ -145,7 +145,12 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 
 - **Phase 1 (0.2) delivered on 2026-12-11.** `lib.switch` v0.2.0 is released with an attested tarball: runtime-neutral server and Cloudflare adapter, `switch.config.yaml`, reusable workflows, `switch init`, `switch provision`, and the adoption guide. `plu-nz/ops.switch` runs on it, and its compiled snapshot is byte-identical to 0.1.0's.
 - Six `opening_csv` toggles in Stock's `dev` after the migration: commit to live median 29.5 seconds and maximum 33 seconds (deploy job end), dispatch to live median 53.5 seconds and maximum 61 seconds (observed from a client). The pilot targets still hold.
-- `switch provision` has run only against a mocked Cloudflare API, and the Cloudflare token permissions in the adoption guide are not yet checked on a live account.
+- `switch provision` has since run against the live PLUNZ Cloudflare account for the panel secrets and a server token.
+- **Phase 2 (0.3) shipped as release candidates on 2026-12-11.** `v0.3.0-rc.2` adds the panel on the instance address: GitHub App sign-in with PKCE, a sealed session cookie, flag CRUD with direct commits in `dev` and pull requests labelled `switch` in `prod`, and deploy status. `switch.plu.nz` runs it with the `PLUNZ Switch` App. A permission bug (listing pull requests through `/issues`) was found live and fixed in rc.2. No 0.3.0 final was cut: 0.4.0 supersedes it, and the manual panel test was skipped.
+- **Phase 3 (0.4) delivered on 2026-12-12.** `lib.switch` v0.4.0 is released with an attested tarball, Python wheel and sdist, the PEP 503 index at `https://plu-nz.github.io/lib.switch/simple/`, and the image `ghcr.io/plu-nz/switch:0.4.0`. It adds per-state `allow` and `deny` key lists, the `switch-snapshot` branch published by CI, `/v1/rules` with `sws_` server tokens, the TypeScript backend SDK, the Python SDK (`plunz-switch`, sync and asyncio, standard library only), and the Node runtime with `switch serve`. `plu-nz/ops.switch` publishes the snapshot branch and deploys on every change.
+- Live 0.4 checks on Stock `dev` (two `opening_csv` toggles): the snapshot branch updated about 18 seconds after the commit on `main` (target under 30), `/v1/rules` showed the change about 48 seconds after the commit, and a TypeScript backend polling every 15 seconds saw it 70 seconds after dispatch. The TypeScript and Python SDKs, the latter installed from the Pages index, read the live rules with a server token.
+- GitHub documents that a conditional request answered with `304` and sent with an `Authorization` header does not count against the primary rate limit, so backends poll the snapshot branch every 60 seconds by default.
+- Still open: the read-only backend App is not created, so the GitHub source is tested only against mocks; the GHCR package `switch` is private until its visibility is changed in the browser; Stock still uses the 0.1.0 client.
 
 ## Consequences
 
@@ -159,7 +164,7 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 ## Risks
 
 - Each adopter must create a GitHub App and hosting resources. `switch init` and the documentation must make this short, or adoption stalls.
-- GitHub API rate limits apply per user to the panel and per App installation to backends reading the snapshot branch. Many backend processes polling one installation may hit the limit, so the GitHub source polls less often than the browser client and relies on conditional requests. The current limits and whether a `304` counts against them must be checked before 0.4.
+- GitHub API rate limits apply per user to the panel and per App installation to backends reading the snapshot branch. Many backend processes polling one installation may hit the limit, so the GitHub source polls less often than the browser client and relies on conditional requests. A `304` to an authenticated conditional request does not count against the primary limit; secondary limits still apply.
 - Server tokens and backend GitHub tokens reveal rules. Leaking one exposes the targeting lists it can read.
 - Every runtime adapter must behave identically. The shared test suite is the guard.
 - Companies may require approval of a third-party dependency and of their chosen hosting as a vendor before adopting the kit.

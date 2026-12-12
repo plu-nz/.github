@@ -152,6 +152,8 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 - GitHub documents that a conditional request answered with `304` and sent with an `Authorization` header does not count against the primary rate limit, so backends poll the snapshot branch every 60 seconds by default.
 - The read-only backend App is installed on `plu-nz/ops.switch` only. Live on Stock `dev` (three toggles, 15-second poll), the TypeScript and Python SDKs read the snapshot branch through it: the `switch-snapshot` commit came about 24 seconds after the commit on `main` and the backend served the change 56 seconds after dispatch. Unchanged refreshes answered `304` without using the rate limit, and the App could neither read another repository nor write.
 - The image `ghcr.io/plu-nz/switch` is public. Stock runs the 0.4.0 client and its deployed build reads `stock/prod` flags with a new client token.
+- `lib.switch` v0.4.1 (2026-12-12): the Node runtime and `switch serve` read the snapshot branch through the backend SDK reader, so they accept the read-only App and back off on errors and rate limits. Checked live: the 0.4.1 image read `plu-nz/ops.switch` through the backend App. `lib.switch` `main` has a ruleset requiring a pull request and green CI; the private repositories cannot have one on the free plan.
+- `opening_csv` is on in Stock `prod` (100%) since 2026-12-12, committed directly to `main` of `ops.switch` by decision of the owner, without the panel pull request.
 
 ## Consequences
 

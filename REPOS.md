@@ -19,6 +19,8 @@ The entire `repos/` directory is ignored by this repository's [`.gitignore`](.gi
 | `repos/web.home/` | PLUNZ public application hub | [plu-nz/web.home](https://github.com/plu-nz/web.home) |
 | `repos/web.tinta/` | Tinta colour palette showcase site (SolidJS, Cloudflare Workers) at tinta.plu.nz | [plu-nz/web.tinta](https://github.com/plu-nz/web.tinta) |
 | `repos/web.bazzite/` | Public information and privacy site for private Bazzite services | [plu-nz/web.bazzite](https://github.com/plu-nz/web.bazzite) |
+| `repos/lib.switch/` | Switch GitOps feature-flag engine: SDKs (TypeScript, Python), compiler and CLI, flag server and panel | [plu-nz/lib.switch](https://github.com/plu-nz/lib.switch) |
+| `repos/ops.switch/` | PLUNZ's Switch instance: private flags and deployment of `switch.plu.nz` (private) | [plu-nz/ops.switch](https://github.com/plu-nz/ops.switch) |
 | `repos/ops.workflows/` | Shared CI and CD workflows | [plu-nz/ops.workflows](https://github.com/plu-nz/ops.workflows) |
 
 The list reflects the projects present when this file was written. The sync script discovers new organization repositories automatically.

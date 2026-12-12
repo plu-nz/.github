@@ -154,6 +154,7 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 - The image `ghcr.io/plu-nz/switch` is public. Stock runs the 0.4.0 client and its deployed build reads `stock/prod` flags with a new client token.
 - `lib.switch` v0.4.1 (2026-12-12): the Node runtime and `switch serve` read the snapshot branch through the backend SDK reader, so they accept the read-only App and back off on errors and rate limits. Checked live: the 0.4.1 image read `plu-nz/ops.switch` through the backend App. `lib.switch` `main` has a ruleset requiring a pull request and green CI; the private repositories cannot have one on the free plan.
 - `opening_csv` is on in Stock `prod` (100%) since 2026-12-12, committed directly to `main` of `ops.switch` by decision of the owner, without the panel pull request.
+- Every deploy now runs the CI checks first and stops when they fail: in `ops.switch` (`deploy.yml` `check` job, after a push with failing tests had deployed) and, from `lib.switch` v0.4.2, in the `deploy.yml` that `switch init` writes.
 
 ## Consequences
 

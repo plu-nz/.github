@@ -156,6 +156,7 @@ Each phase is validated on PLUNZ's instance, then on a second, independent insta
 - `opening_csv` is on in Stock `prod` (100%) since 2026-12-12, committed directly to `main` of `ops.switch` by decision of the owner, without the panel pull request.
 - Every deploy now runs the CI checks first and stops when they fail: in `ops.switch` (`deploy.yml` `check` job, after a push with failing tests had deployed) and, from `lib.switch` v0.4.2, in the `deploy.yml` that `switch init` writes.
 - On 2026-12-12 `plu-nz/ops.switch` moved to `lib.switch` v0.4.2, and `opening_csv` was retired: Stock shows the CSV import to managers without a flag, and the `stock` project now has no flags. Stock keeps its Switch client for future flags.
+- `lib.switch` v0.5.0 (2026-12-12) redesigns the panel: client-side search and filters, a flag table on desktop and cards on mobile, a side column with the revision and open pull requests, a Commit, Deploy and Live status card, and `--sw-*` tokens on the design system in light and dark. The panel also reads `/healthz` to show the live revision; the API and contract are unchanged. `plu-nz/ops.switch` runs 0.5.0, and the owner confirmed GitHub sign-in on the new panel at `switch.plu.nz`.
 
 ## Consequences
 

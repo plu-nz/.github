@@ -17,7 +17,7 @@ This repository holds the [public organization profile](profile/README.md), shar
 | Lounge | Linux TV app for Stremio addons, used with a remote control | `lounge.plu.nz` (website and downloads) | MVP, v0.1.0 released; repository `app.lounge` |
 | Nexus | Linux TV panel and app store for TV apps, with audio, brightness, sleep timer, and power, used with a remote control | `nexus.plu.nz` (website and downloads) | MVP, v0.2.0 released; repository `app.nexus` |
 | Pallet (formerly Stock) | Experimental inventory app for a single store | `pallet.plu.nz` | MVP for testing with fictional data; private repository `mono.pallet`; Switch pilot |
-| Switch | Self-hosted GitOps feature-flag kit; PLUNZ's instance runs on Cloudflare Workers | `switch.plu.nz` | Live: flag API and panel, used by Pallet in dev and prod; repositories `lib.switch` (v0.4.2) and `ops.switch` |
+| Switch | Self-hosted GitOps feature-flag kit; PLUNZ's instance runs on Cloudflare Workers | `switch.plu.nz` | Live: flag API and panel, used by Pallet in dev and prod; repositories `lib.switch` (v0.6.0) and `ops.switch` |
 
 Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.plu.nz` are live product addresses; `passport.plu.nz` is Passport's website and installer, and `lounge.plu.nz` and `nexus.plu.nz` are the download pages of the Linux TV apps. `pallet.plu.nz` serves the Pallet MVP for testing, and `switch.plu.nz` serves the Switch flag API and panel. Other product names and addresses remain open. The main domain is `plu.nz`.
 

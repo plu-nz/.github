@@ -18,5 +18,6 @@ This directory records choices that affect the PLUNZ brand or multiple products.
 - [Switch feature flags](2026-12-07-switch-feature-flags.md) — private GitOps feature-flag service on a read-only Cloudflare Worker, piloted in Stock.
 - [Switch as a GitOps kit](2026-12-11-switch-gitops-kit.md) — each organization runs its own Switch instance with its own flag repository and a GitHub-authenticated panel for flag CRUD.
 - [Pallet as the name of the inventory app](2026-12-12-pallet-name.md) — Stock becomes Pallet at `pallet.plu.nz` and `plu-nz/mono.pallet`; the stock entity keeps its name, and `stock.plu.nz` is turned off.
+- [A readable red for text in light mode](2026-12-13-tinta-red-text.md) — Tinta adds a darker light-mode red for text, icons and borders, used by `lib.storybook` as `--plz-red-text`; red fills stay pastel.
 
 Current preferences and facts are in the [shared context](../CONTEXT.md); do not present them as final decisions without validation. Return to the [repository index](../README.md) for the full map.

@@ -30,7 +30,7 @@ GitHub is required. Cloudflare Workers is the default runtime, not a requirement
 
 ### Why a server, and why Cloudflare by default
 
-- Browsers need a server between them and the repository. Flags stay private, and a browser cannot read a private repository without exposing a GitHub token. The server also evaluates flags, so browsers receive only booleans and never rules, segments, or other projects' flags.
+- Browsers need a server between them and the repository. Flags stay private, and a browser cannot read a private repository without exposing a GitHub token. The server also evaluates flags, so browsers receive only evaluated values and never rules, segments, or other projects' flags.
 - Backends are trusted. They may read compiled rules straight from the instance repository and evaluate locally, so they need no Switch server.
 - The panel needs a server to keep the GitHub App's secret and to run sessions.
 - Cloudflare Workers is the default because it needs no machine to maintain, bundles the snapshot at deploy without a database, costs nothing on the free plan, and PLUNZ already uses Cloudflare. Companies that do not use Cloudflare choose another runtime instead of adding a vendor.
@@ -102,12 +102,12 @@ The interface is mobile first and localized per the [product localization decisi
 
 ### SDKs and evaluation
 
-- **Client SDK (browser, unchanged in principle).** Evaluation happens on the server, the response holds only booleans, and a public token can be extracted without revealing rules.
+- **Client SDK (browser, unchanged in principle).** Evaluation happens on the server, the response holds only evaluated values (booleans, and from 0.9 strings, numbers and JSON), and a public token can be extracted without revealing rules.
 - **Server SDK (new).** It evaluates locally with the same bucket function, so every request can use its own key without a network call. Backends are trusted, so they may see rules. Rules are cached and polled with an `ETag`, like the client. It reads rules from one of two sources:
   - **GitHub (default):** the compiled snapshot on the instance repository's snapshot branch, read with a GitHub App installation token that has read-only access to that repository. No Switch server is involved, and a change reaches backends as soon as CI updates the branch. GitHub access is per repository, so such a backend can read every project in the instance. Teams that must not see each other's rules use separate instance repositories.
   - **Flag server:** `GET /v1/rules` with a server token scoped to one project and environment, for adopters that need per-project isolation within one instance, or whose backends cannot reach GitHub.
 - **Python package:** `plunz-switch`, imported as `plunz_switch`, mirroring `@plunz/switch`. A bare `switch` name is too generic and invites confusion with unrelated packages.
-- **Languages.** TypeScript (browser and Node) and Python. Python is an exception to the [architecture and stack](2026-11-03-architecture-and-stack.md) defaults, justified by adopters' backends. The Python SDK provides the server mode (local evaluation from rules) and the client mode (evaluated booleans), offers both a threaded and an `asyncio` interface, uses only the standard library at runtime, and supports Python versions still in upstream support. Further languages follow adopters' needs. Every SDK passes the shared test vectors, so all evaluate identically.
+- **Languages.** TypeScript (browser and Node) and Python. Python is an exception to the [architecture and stack](2026-11-03-architecture-and-stack.md) defaults, justified by adopters' backends. The Python SDK provides the server mode (local evaluation from rules) and the client mode (evaluated values), offers both a threaded and an `asyncio` interface, uses only the standard library at runtime, and supports Python versions still in upstream support. Further languages follow adopters' needs. Every SDK passes the shared test vectors, so all evaluate identically.
 - **One repository.** The Python SDK lives in `lib.switch` (for example under `python/`), next to the contract and the test vectors, so a contract change and every SDK change land in the same pull request and release.
 - **OpenFeature.** Provide providers so adopters that standardize on OpenFeature can use Switch without lock-in.
 
@@ -116,6 +116,15 @@ The interface is mobile first and localized per the [product localization decisi
 - Add allow and deny lists of keys per flag and environment, evaluated before the percentage rollout.
 - Keys are opaque strings. The documentation requires a hash, never personal data such as a tax ID or an email address. The flag server still never logs keys.
 - Attribute rules beyond key lists stay out until an adopter needs them.
+
+### Flag kinds, segments and lifecycle
+
+Decided on 2026-12-13 after comparing Switch with hosted services such as LaunchDarkly. The plans are `docs/plan-0.8.md` and `docs/plan-0.9.md` in `lib.switch`.
+
+- **Lifecycle (0.8).** A flag may declare `lifetime: temporary` or `permanent`, and a temporary one an `expires` date. Both are optional, so existing files stay valid. `switch check` and the panel point out expired flags and flags ready to remove, as warnings only.
+- **Segments (0.8).** Named lists of rollout keys, declared per project because rollout keys are specific to each app, and referenced as `@name` in `allow` and `deny` (list keys cannot contain `@`). The compiler expands them, so the snapshot, the API and the SDKs do not change. These are key segments, not attribute rules.
+- **Multivariate flags (0.9).** A flag may serve a string, a number or a JSON value from named variants: one fixed variant, a stable percentage split on the existing bucket function, or variants targeted at keys and segments. Without a key a split serves the `off` variant, as a boolean rollout is false without a key. Browsers still receive only evaluated values, never rules: the earlier "only booleans" becomes "only evaluated values". The change keeps compatibility, because 0.8 clients ignore non-boolean values and 0.8 backends ignore the new top-level member of the rules document. The panel edits string and number flags; JSON values are edited in YAML.
+- Lifecycle and segments ship first because they touch no contract that apps depend on; multivariate flags change the contract and ship alone.
 
 ### Distribution and compatibility
 
@@ -137,7 +146,9 @@ The interface is mobile first and localized per the [product localization decisi
 1. **Kit (0.2).** Configurable origins, `switch.config.yaml`, the runtime adapter layer with Cloudflare, reusable workflows in `lib.switch`, `switch init`, release assets with attestations, and adopter documentation. PLUNZ's `ops.switch` migrates to the kit first.
 2. **Panel (0.3).** GitHub App sign-in, flag CRUD, change policies, and deploy status.
 3. **Backends (0.4).** The snapshot branch, the rules endpoint, key lists, the server SDK in TypeScript and Python, the Python client mode, the Python wheel and the package index on GitHub Pages, and the Node runtime with its container image.
-4. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and stale-flag reports.
+4. **Lifecycle and segments (0.8).** `lifetime` and `expires`, stale-flag warnings in `switch check` and the panel, and per-project key segments.
+5. **Multivariate flags (0.9).** String, number and JSON variants with fixed, split and targeted serving, in every SDK.
+6. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and scheduled stale-flag reports.
 
 Each phase is validated on PLUNZ's instance, then on a second, independent instance (the owner's personal one), before being offered to a company or team.
 

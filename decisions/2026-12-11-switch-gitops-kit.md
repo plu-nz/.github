@@ -126,6 +126,17 @@ Decided on 2026-12-13 after comparing Switch with hosted services such as Launch
 - **Multivariate flags (0.9).** A flag may serve a string, a number or a JSON value from named variants: one fixed variant, a stable percentage split on the existing bucket function, or variants targeted at keys and segments. Without a key a split serves the `off` variant, as a boolean rollout is false without a key. Browsers still receive only evaluated values, never rules: the earlier "only booleans" becomes "only evaluated values". The change keeps compatibility, because 0.8 clients ignore non-boolean values and 0.8 backends ignore the new top-level member of the rules document. The panel edits string and number flags; JSON values are edited in YAML.
 - Lifecycle and segments ship first because they touch no contract that apps depend on; multivariate flags change the contract and ship alone.
 
+### More environments
+
+Decided on 2026-12-14. The plan is `docs/plan-0.10.md` in `lib.switch`.
+
+- **Adding environments (0.10).** The model already supports any number of named environments per instance, each with its own change policy. Each project uses a subset of them. 0.10 adds the missing operation: `switch env add` in the CLI and "New environment" in the panel.
+  - **One reviewed change.** The operation updates `switch.config.yaml`, the selected flags files and the generated toggle workflow together, and the panel always opens it as a pull request.
+  - **Initial states.** New states start off, or copy another environment.
+  - **Tokens.** They stay with `switch provision`, which needs the Cloudflare credential. The panel only shows which pairs have no token yet.
+  - **No contract change.** The snapshot, the API and the SDKs do not change.
+- **Out of scope.** Changing an environment's policy, removing or renaming environments, and renaming or deleting projects. A project rename was considered and dropped: token secrets are named after the project and cannot be read back to copy, so a rename needs a design of its own.
+
 ### Distribution and compatibility
 
 - Distribution uses GitHub only, with no npm or PyPI account, which keeps the provider count unchanged. Each release tag `vX.Y.Z` of `lib.switch` publishes a GitHub Release whose assets are built by its CI:
@@ -148,7 +159,8 @@ Decided on 2026-12-13 after comparing Switch with hosted services such as Launch
 3. **Backends (0.4).** The snapshot branch, the rules endpoint, key lists, the server SDK in TypeScript and Python, the Python client mode, the Python wheel and the package index on GitHub Pages, and the Node runtime with its container image.
 4. **Lifecycle and segments (0.8).** `lifetime` and `expires`, stale-flag warnings in `switch check` and the panel, and per-project key segments.
 5. **Multivariate flags (0.9).** String, number and JSON variants with fixed, split and targeted serving, in every SDK.
-6. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and scheduled stale-flag reports.
+6. **More environments (0.10).** `switch env add` and the panel's "New environment", in one pull request, with token status in the panel.
+7. **Later.** OpenFeature providers, SDKs in languages beyond TypeScript and Python, token rotation without redeploying apps, usage metrics, and scheduled stale-flag reports.
 
 Each phase is validated on PLUNZ's instance, then on a second, independent instance (the owner's personal one), before being offered to a company or team.
 

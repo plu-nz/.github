@@ -32,7 +32,7 @@ Decide product names individually. `capture.plu.nz`, `split.plu.nz`, and `manga.
 - Follow [AGENTS.md](AGENTS.md) for shared agent instructions.
 - Open AI sessions from this checkout and use the [local repositories guide](REPOS.md) to sync and work on product checkouts in ignored `repos/*` directories.
 
-Keep this repository flat. Every directory, including nested directories, must contain a `README.md` that summarizes its purpose and links to its contents and relevant parent context.
+Keep this repository flat. Every directory, including nested directories, must contain a `README.md` that summarizes its purpose and links to its contents and relevant parent context. Product repositories are exempt for their `.github/` directory: GitHub's README precedence is `.github/`, then the root, then `docs/`, so a `.github/README.md` would replace the root README on the repository page. Each product's root README indexes `.github/`, and the subdirectories under it name the root README as parent.
 
 `repos/` and `graphify-out/` are local generated workspaces, fully ignored by Git; their contents are not part of this repository's documented directory tree.
 
